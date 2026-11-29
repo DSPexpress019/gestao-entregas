@@ -519,7 +519,7 @@
                 </div>
             </section>
 
-            <!-- ABA 6: QUINZENAS (COM BOTÃO DE NOTA / RECIBO) -->
+            <!-- ABA 6: QUINZENAS -->
             <section id="tab-quinzena" class="tab-content space-y-3.5 hidden">
                 <div class="glass-card p-3.5 rounded-2xl border border-gray-800 shadow-sm space-y-2.5">
                     <div class="flex justify-between items-center">
@@ -562,7 +562,7 @@
                 </div>
             </section>
 
-            <!-- ABA 7: PERFIL (COM CNPJ MEI E CHAVE PIX) -->
+            <!-- ABA 7: PERFIL -->
             <section id="tab-perfil" class="tab-content space-y-3.5 hidden">
                 <div class="glass-card p-3.5 rounded-2xl border border-gray-800 shadow-sm space-y-3">
                     <h3 class="font-bold text-brand-gold flex items-center gap-2 text-xs">
@@ -624,7 +624,7 @@
             </section>
         </main>
 
-        <!-- MODAL TRANSPORTADORAS (COM CADASTRO E EDIÇÃO DE CNPJ) -->
+        <!-- MODAL TRANSPORTADORAS (COM EDIÇÃO DE NOME E CNPJ) -->
         <div id="modal-transportadoras" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 backdrop-blur-sm">
             <div class="glass-card border border-gray-800 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
                 <div class="flex justify-between items-center">
@@ -638,7 +638,7 @@
                         <button onclick="adicionarTransportadora()" class="btn-gradient font-extrabold px-3.5 rounded-xl text-xs shrink-0">Adicionar</button>
                     </div>
                 </div>
-                <div id="lista-transportadoras-modal" class="space-y-2 max-h-60 overflow-y-auto pr-1 pt-1 no-scrollbar"></div>
+                <div id="lista-transportadoras-modal" class="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1 no-scrollbar"></div>
             </div>
         </div>
 
@@ -1671,7 +1671,6 @@
             });
         }
 
-        // FUNÇÕES DO MODAL DE NOTA / RECIBO DA QUINZENA
         window.abrirModalNota = (chave) => {
             const partsChave = chave.split('_');
             const periodo = partsChave[0];
@@ -1903,29 +1902,81 @@
             document.getElementById('modal-transportadoras').classList.remove('hidden');
             const container = document.getElementById('lista-transportadoras-modal');
             container.innerHTML = '';
-            [...appData.transportadoras].sort().forEach((t) => {
+            [...appData.transportadoras].sort().forEach((t, idx) => {
                 const cnpjAtual = appData.cnpjsTransportadoras[t] || '';
-                const safeId = t.replace(/[^a-zA-Z0-9]/g, '_');
+                const safeId = `trans_${idx}`;
                 container.innerHTML += `
-                    <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800 text-xs space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <span class="text-white font-semibold truncate mr-2">${t}</span>
-                            <button onclick="removerTransportadora('${t.replace(/'/g, "\\'")}')" class="text-red-400 font-bold px-2 py-0.5 bg-red-500/10 rounded-lg hover:bg-red-500/20 shrink-0 text-[10px]">Excluir</button>
+                    <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800 text-xs space-y-2">
+                        <div class="flex gap-1.5 items-center">
+                            <input type="text" id="nome-input-${safeId}" value="${t.replace(/"/g, '&quot;')}" placeholder="Nome da transportadora" class="flex-1 bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white font-semibold text-xs">
+                            <button onclick="salvarTransportadoraEditada('${t.replace(/'/g, "\\'")}', 'nome-input-${safeId}', 'cnpj-input-${safeId}')" class="bg-brand-gold/20 text-brand-gold border border-brand-gold/30 px-2.5 py-1 rounded-lg text-[10px] font-bold hover:bg-brand-gold/30 shrink-0">Salvar</button>
+                            <button onclick="removerTransportadora('${t.replace(/'/g, "\\'")}')" class="text-red-400 font-bold px-2 py-1 bg-red-500/10 rounded-lg hover:bg-red-500/20 shrink-0 text-[10px]" title="Excluir">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </div>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="cnpj-input-${safeId}" value="${cnpjAtual}" placeholder="CNPJ: 00.000.000/0001-00" oninput="mascaraCNPJ(this)" maxlength="18" class="flex-1 bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white text-[11px]">
-                            <button onclick="salvarCnpjTransportadora('${t.replace(/'/g, "\\'")}', 'cnpj-input-${safeId}')" class="bg-brand-gold/20 text-brand-gold border border-brand-gold/30 px-2.5 py-1 rounded-lg text-[10px] font-bold hover:bg-brand-gold/30 shrink-0">Salvar CNPJ</button>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-gray-400 shrink-0">CNPJ:</span>
+                            <input type="text" id="cnpj-input-${safeId}" value="${cnpjAtual.replace(/"/g, '&quot;')}" placeholder="00.000.000/0001-00" oninput="mascaraCNPJ(this)" maxlength="18" class="flex-1 bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white text-[11px]">
                         </div>
                     </div>`;
             });
         };
 
-        window.salvarCnpjTransportadora = async (nome, inputId) => {
-            const cnpj = document.getElementById(inputId).value.trim();
-            appData.cnpjsTransportadoras[nome] = cnpj;
+        window.salvarTransportadoraEditada = async (nomeAntigo, nomeInputId, cnpjInputId) => {
+            const novoNome = document.getElementById(nomeInputId).value.trim();
+            const novoCnpj = document.getElementById(cnpjInputId).value.trim();
+
+            if (!novoNome) return alert('O nome da transportadora não pode ficar vazio.');
+
+            if (novoNome !== nomeAntigo) {
+                if (appData.transportadoras.includes(novoNome)) {
+                    return alert('Já existe uma transportadora com esse nome.');
+                }
+
+                // Atualiza lista de transportadoras
+                appData.transportadoras = appData.transportadoras.map(t => t === nomeAntigo ? novoNome : t);
+
+                // Migra o CNPJ para o novo nome
+                if (appData.cnpjsTransportadoras[nomeAntigo] !== undefined) {
+                    delete appData.cnpjsTransportadoras[nomeAntigo];
+                }
+
+                // Atualiza todas as diárias lançadas com o nome antigo
+                appData.diarias.forEach(d => {
+                    if (d.transportadora === nomeAntigo) {
+                        d.transportadora = novoNome;
+                    }
+                });
+
+                // Migra ajustes de quinzena vinculados ao nome antigo
+                const novosAjustes = {};
+                Object.keys(appData.ajustesQuinzena).forEach(chave => {
+                    const partes = chave.split('_');
+                    const periodo = partes[0];
+                    const empresaChave = partes.slice(1).join('_');
+                    if (empresaChave === nomeAntigo) {
+                        novosAjustes[`${periodo}_${novoNome}`] = appData.ajustesQuinzena[chave];
+                    } else {
+                        novosAjustes[chave] = appData.ajustesQuinzena[chave];
+                    }
+                });
+                appData.ajustesQuinzena = novosAjustes;
+
+                // Se o filtro superior estava na transportadora antiga, atualiza para o novo nome
+                const filtroSelect = document.getElementById('filtro-transportadora');
+                if (filtroSelect.value === nomeAntigo) {
+                    atualizarSelectsTransportadoras();
+                    filtroSelect.value = novoNome;
+                }
+            }
+
+            appData.cnpjsTransportadoras[novoNome] = novoCnpj;
+
             await salvarDadosNuvem();
-            renderQuinzenas();
-            mostrarToast("CNPJ Salvo ✔️");
+            atualizarSelectsTransportadoras();
+            abrirModalTransportadoras();
+            aplicarFiltrosGlobais();
+            mostrarToast("Salvo ✔️");
         };
 
         window.fecharModalTransportadoras = () => {
