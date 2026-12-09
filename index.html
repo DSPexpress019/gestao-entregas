@@ -343,6 +343,7 @@
                             <label class="text-[11px] text-gray-400">Estado de Pagamento</label>
                             <select id="pacote-status" class="w-full bg-gray-900 border border-gray-700/80 rounded-xl p-2 text-white text-xs">
                                 <option value="Pendente">Pendente</option>
+                                <option value="Parcial">Parcial</option>
                                 <option value="Pago">Pago</option>
                             </select>
                         </div>
@@ -519,7 +520,7 @@
                 </div>
             </section>
 
-            <!-- ABA 6: QUINZENAS -->
+            <!-- ABA 6: QUINZENAS (COM PAGAMENTO PARCIAL) -->
             <section id="tab-quinzena" class="tab-content space-y-3.5 hidden">
                 <div class="glass-card p-3.5 rounded-2xl border border-gray-800 shadow-sm space-y-2.5">
                     <div class="flex justify-between items-center">
@@ -527,34 +528,38 @@
                             <i class="fa-solid fa-calendar-days mr-1"></i> Fechamento Quinzenal
                         </h3>
                         <button onclick="alternarFiltroPendentes()" id="btn-filtro-pendente" class="text-[10px] bg-red-500/20 text-red-400 border border-red-500/40 px-2.5 py-1 rounded-xl font-bold">
-                            Ver Apenas Pendentes
+                            Ver Em Aberto
                         </button>
                     </div>
 
                     <div class="p-2.5 bg-gray-900 rounded-xl border border-gray-800 space-y-2 text-xs">
-                        <h4 class="font-bold text-white text-[11px]">Lançar / Atualizar Ajuste (Bônus / PNR)</h4>
+                        <h4 class="font-bold text-white text-[11px]">Lançar / Atualizar Ajuste & Valor Pago</h4>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="text-[9px] text-gray-400">Período / Quinzena</label>
-                                <select id="ajuste-periodo" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]"></select>
+                                <select id="ajuste-periodo" onchange="carregarValoresAjusteNoForm()" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]"></select>
                             </div>
                             <div>
                                 <label class="text-[9px] text-gray-400">Transportadora</label>
-                                <select id="ajuste-transportadora" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]"></select>
+                                <select id="ajuste-transportadora" onchange="carregarValoresAjusteNoForm()" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]"></select>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="text-[9px] text-green-400">Bônus (R$)</label>
                                 <input type="number" step="0.01" id="ajuste-bonus" value="0.00" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]">
                             </div>
                             <div>
-                                <label class="text-[9px] text-red-400">Desconto PNR (R$)</label>
+                                <label class="text-[9px] text-red-400">PNR (R$)</label>
                                 <input type="number" step="0.01" id="ajuste-desconto" value="0.00" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-brand-gold font-bold">Valor Pago (R$)</label>
+                                <input type="number" step="0.01" id="ajuste-valor-pago" value="0.00" placeholder="Ex: metade" class="w-full bg-gray-800 border border-brand-gold/50 rounded-lg p-1.5 text-white text-[11px]">
                             </div>
                         </div>
                         <button onclick="salvarAjusteQuinzena()" class="w-full btn-gradient hover:opacity-90 font-extrabold text-[11px] py-2 rounded-xl transition">
-                            Salvar Ajuste na Quinzena
+                            Salvar Ajuste e Pagamento
                         </button>
                     </div>
 
@@ -623,6 +628,48 @@
                 </div>
             </section>
         </main>
+
+        <!-- MODAL PAGAMENTO PARCIAL / QUITAÇÃO DA QUINZENA -->
+        <div id="modal-pagamento-quinzena" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-3 backdrop-blur-sm">
+            <div class="glass-card border border-brand-gold/40 rounded-3xl max-w-sm w-full p-4 space-y-3 shadow-2xl text-xs">
+                <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                    <h3 class="font-bold text-brand-gold text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-money-bill-wave"></i> Registrar Pagamento
+                    </h3>
+                    <button onclick="fecharModalPagamento()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-base"></i></button>
+                </div>
+
+                <div class="bg-gray-900/80 p-2.5 rounded-xl border border-gray-800 space-y-1">
+                    <div id="pag-info-titulo" class="font-bold text-white text-xs"></div>
+                    <div class="flex justify-between text-[11px] text-gray-400">
+                        <span>Total Líquido da Quinzena:</span>
+                        <span id="pag-total-liquido" class="font-extrabold text-white">R$ 0,00</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-gray-400">
+                        <span>Saldo Restante a Receber:</span>
+                        <span id="pag-saldo-restante" class="font-extrabold text-red-400">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[11px] text-gray-400 block mb-1">Quanto já foi pago no total até agora? (R$)</label>
+                    <input type="number" step="0.01" id="pag-valor-input" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-white text-xs font-bold focus:outline-none focus:border-brand-gold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="preencherMetadePagamento()" class="bg-gray-800 hover:bg-gray-700 text-brand-gold border border-brand-gold/30 font-bold py-2 rounded-xl text-[11px]">
+                        Preencher Metade (50%)
+                    </button>
+                    <button type="button" onclick="preencherTotalPagamento()" class="bg-gray-800 hover:bg-gray-700 text-green-400 border border-green-500/30 font-bold py-2 rounded-xl text-[11px]">
+                        Quitar Tudo (100%)
+                    </button>
+                </div>
+
+                <button type="button" onclick="confirmarPagamentoQuinzena()" class="w-full btn-gradient font-extrabold py-2.5 rounded-xl text-xs shadow-lg">
+                    Salvar Valor Pago
+                </button>
+            </div>
+        </div>
 
         <!-- MODAL TRANSPORTADORAS (COM EDIÇÃO DE NOME E CNPJ) -->
         <div id="modal-transportadoras" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 backdrop-blur-sm">
@@ -752,6 +799,7 @@
         let apenasPendentesQuinzena = false;
         let myChart = null;
         let notaAtualDados = null;
+        let pagamentoModalCtx = null;
 
         let appData = {
             transportadoras: ['Shopee Xpress', 'iFood Express', 'Mercado Livre'],
@@ -784,6 +832,14 @@
             setTimeout(() => {
                 toast.classList.remove('mostrar');
             }, 2200);
+        }
+
+        function calcularStatusPagamento(valorPago, totalLiquido) {
+            const pago = Math.max(0, Number(valorPago) || 0);
+            const total = Math.max(0, Number(totalLiquido) || 0);
+            if (total > 0 && pago >= total - 0.005) return 'Pago';
+            if (pago > 0) return 'Parcial';
+            return 'Pendente';
         }
 
         onAuthStateChanged(auth, async (user) => {
@@ -1263,7 +1319,7 @@
             if(!transportadora || !data || isNaN(qtd) || isNaN(val)) return alert('Preencha os campos corretamente.');
 
             const chaveQ = getQuinzenaChave(data, transportadora);
-            const statusFinal = appData.ajustesQuinzena[chaveQ]?.status === 'Pago' ? 'Pago' : statusManual;
+            const statusFinal = appData.ajustesQuinzena[chaveQ]?.status || statusManual;
 
             const registro = {
                 id: idEdit ? Number(idEdit) : Date.now(),
@@ -1332,7 +1388,13 @@
 
             diariasFiltradas.sort((a,b) => new Date(b.data) - new Date(a.data)).forEach(item => {
                 const chaveQ = getQuinzenaChave(item.data, item.transportadora);
-                const statusReal = appData.ajustesQuinzena[chaveQ]?.status === 'Pago' ? 'Pago' : item.status;
+                const statusReal = appData.ajustesQuinzena[chaveQ]?.status || item.status;
+                const badgeClass = statusReal === 'Pago'
+                    ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                    : statusReal === 'Parcial'
+                        ? 'bg-brand-gold/20 text-brand-gold border border-brand-gold/30'
+                        : 'bg-gray-800 text-gray-300';
+
                 container.innerHTML += `
                     <div class="p-3 flex justify-between items-center hover:bg-gray-800/40 transition gap-2">
                         <div class="space-y-0.5 overflow-hidden">
@@ -1345,7 +1407,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-[10px] px-2 py-0.5 rounded-lg font-bold ${statusReal === 'Pago' ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-gray-800 text-gray-300'}">${statusReal}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-lg font-bold ${badgeClass}">${statusReal}</span>
                             <button onclick="editarDiaria(${item.id})" class="text-brand-gold p-1.5 hover:bg-gray-800 rounded-lg" title="Editar lançamento"><i class="fa-solid fa-pen-to-square"></i></button>
                             <button onclick="removerDiaria(${item.id})" class="text-red-400 p-1.5 hover:bg-gray-800 rounded-lg" title="Apagar lançamento"><i class="fa-solid fa-trash"></i></button>
                         </div>
@@ -1368,28 +1430,38 @@
             
             const porTransportadora = {};
             let totalPago = 0, totalPendente = 0;
-            const quinzenasProcessadas = {};
 
+            // Agrupa totais por transportadora e quinzena
+            const totaisQuinzena = {};
             diariasFiltradas.forEach(item => {
                 const trans = item.transportadora || 'Geral';
                 const chaveQ = getQuinzenaChave(item.data, trans);
-                const isPago = appData.ajustesQuinzena[chaveQ]?.status === 'Pago' || item.status === 'Pago';
 
-                if(!porTransportadora[trans]) porTransportadora[trans] = { pacotes: 0, total: 0 };
+                if (!porTransportadora[trans]) porTransportadora[trans] = { pacotes: 0, total: 0, pago: 0 };
                 porTransportadora[trans].pacotes += item.qtd;
                 porTransportadora[trans].total += item.total;
-                
-                if (isPago) totalPago += item.total;
-                else totalPendente += item.total;
 
-                if (!quinzenasProcessadas[chaveQ] && appData.ajustesQuinzena[chaveQ]) {
-                    const ajuste = appData.ajustesQuinzena[chaveQ];
-                    const valorLiquidoAjuste = (ajuste.bonus || 0) - (ajuste.desconto || 0);
-                    porTransportadora[trans].total += valorLiquidoAjuste;
-                    if (ajuste.status === 'Pago') totalPago += valorLiquidoAjuste;
-                    else totalPendente += valorLiquidoAjuste;
-                    quinzenasProcessadas[chaveQ] = true;
+                if (!totaisQuinzena[chaveQ]) {
+                    totaisQuinzena[chaveQ] = { trans, valorPacotes: 0 };
                 }
+                totaisQuinzena[chaveQ].valorPacotes += item.total;
+            });
+
+            Object.keys(totaisQuinzena).forEach(chaveQ => {
+                const info = totaisQuinzena[chaveQ];
+                const ajuste = appData.ajustesQuinzena[chaveQ] || { bonus: 0, desconto: 0, valorPago: 0, status: 'Pendente' };
+                const liquidoQ = Math.max(0, info.valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0));
+
+                porTransportadora[info.trans].total += (ajuste.bonus || 0) - (ajuste.desconto || 0);
+
+                // Valor pago registrado na quinzena (ou total líquido se marcado como Pago sem valorPago explícito)
+                let pagoQ = ajuste.valorPago !== undefined ? Number(ajuste.valorPago) || 0 : (ajuste.status === 'Pago' ? liquidoQ : 0);
+                pagoQ = Math.min(Math.max(0, pagoQ), liquidoQ);
+                const pendenteQ = Math.max(0, liquidoQ - pagoQ);
+
+                porTransportadora[info.trans].pago += pagoQ;
+                totalPago += pagoQ;
+                totalPendente += pendenteQ;
             });
 
             const empresas = Object.keys(porTransportadora).sort();
@@ -1398,11 +1470,12 @@
             } else {
                 empresas.forEach(trans => {
                     const dados = porTransportadora[trans];
+                    const saldoEmpresa = Math.max(0, dados.total - dados.pago);
                     container.innerHTML += `
-                        <div class="p-3 flex justify-between items-center hover:bg-gray-800/40">
+                        <div class="p-3 flex justify-between items-center hover:bg-gray-800/40 gap-2">
                             <div class="overflow-hidden mr-2">
                                 <span class="font-semibold text-white block truncate">${trans}</span>
-                                <span class="text-[11px] text-gray-400">${dados.pacotes} pacotes entregues</span>
+                                <span class="text-[11px] text-gray-400">${dados.pacotes} pacotes • Pago: <strong class="text-green-400 val-privado">R$ ${dados.pago.toFixed(2)}</strong> • Falta: <strong class="text-red-400 val-privado">R$ ${saldoEmpresa.toFixed(2)}</strong></span>
                             </div>
                             <span class="font-extrabold text-brand-gold text-sm val-privado shrink-0">R$ ${dados.total.toFixed(2)}</span>
                         </div>`;
@@ -1580,9 +1653,20 @@
         window.alternarFiltroPendentes = () => {
             apenasPendentesQuinzena = !apenasPendentesQuinzena;
             const btn = document.getElementById('btn-filtro-pendente');
-            btn.innerText = apenasPendentesQuinzena ? "Mostrando Apenas Pendentes" : "Ver Apenas Pendentes";
+            btn.innerText = apenasPendentesQuinzena ? "Mostrando Em Aberto" : "Ver Em Aberto";
             renderQuinzenas();
             if (appData.privacidade) aplicarEstadoPrivacidade();
+        };
+
+        window.carregarValoresAjusteNoForm = () => {
+            const periodo = document.getElementById('ajuste-periodo').value;
+            const transportadora = document.getElementById('ajuste-transportadora').value;
+            if (!periodo || !transportadora) return;
+            const chave = `${periodo}_${transportadora}`;
+            const ajuste = appData.ajustesQuinzena[chave];
+            document.getElementById('ajuste-bonus').value = (ajuste?.bonus || 0).toFixed(2);
+            document.getElementById('ajuste-desconto').value = (ajuste?.desconto || 0).toFixed(2);
+            document.getElementById('ajuste-valor-pago').value = (ajuste?.valorPago || 0).toFixed(2);
         };
 
         function renderQuinzenas() {
@@ -1632,7 +1716,13 @@
 
             let chaves = Object.keys(quinzenas).sort().reverse();
             if (apenasPendentesQuinzena) {
-                chaves = chaves.filter(c => (appData.ajustesQuinzena[c]?.status || 'Pendente') !== 'Pago');
+                chaves = chaves.filter(c => {
+                    const q = quinzenas[c];
+                    const ajuste = appData.ajustesQuinzena[c] || { bonus: 0, desconto: 0, valorPago: 0, status: 'Pendente' };
+                    const totalLiq = Math.max(0, q.valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0));
+                    const pago = ajuste.valorPago !== undefined ? Number(ajuste.valorPago) || 0 : (ajuste.status === 'Pago' ? totalLiq : 0);
+                    return calcularStatusPagamento(pago, totalLiq) !== 'Pago';
+                });
             }
 
             if (chaves.length === 0) {
@@ -1642,9 +1732,18 @@
 
             chaves.forEach(chave => {
                 const q = quinzenas[chave];
-                const ajuste = appData.ajustesQuinzena[chave] || { bonus: 0, desconto: 0, status: 'Pendente' };
-                const totalLiquido = q.valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0);
+                const ajuste = appData.ajustesQuinzena[chave] || { bonus: 0, desconto: 0, valorPago: 0, status: 'Pendente' };
+                const totalLiquido = Math.max(0, q.valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0));
+                const valorPago = Math.min(Math.max(0, ajuste.valorPago !== undefined ? Number(ajuste.valorPago) || 0 : (ajuste.status === 'Pago' ? totalLiquido : 0)), totalLiquido);
+                const saldoRestante = Math.max(0, totalLiquido - valorPago);
+                const statusCalculado = calcularStatusPagamento(valorPago, totalLiquido);
                 const cnpjSalvo = appData.cnpjsTransportadoras[q.transportadora] || '';
+
+                const badgeStyle = statusCalculado === 'Pago'
+                    ? 'bg-green-500/20 text-green-400 border border-green-500/40'
+                    : statusCalculado === 'Parcial'
+                        ? 'bg-brand-gold/20 text-brand-gold border border-brand-gold/40'
+                        : 'bg-red-500/20 text-red-400 border border-red-500/40';
 
                 container.innerHTML += `
                     <div class="p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-800/80">
@@ -1656,20 +1755,76 @@
                             <div class="text-[11px] text-gray-300">
                                 Bônus: <span class="text-green-400 val-privado">+R$ ${(ajuste.bonus || 0).toFixed(2)}</span> | PNR: <span class="text-red-400 val-privado">-R$ ${(ajuste.desconto || 0).toFixed(2)}</span>
                             </div>
-                            <div class="text-xs font-extrabold text-green-400 val-privado">Líquido: R$ ${totalLiquido.toFixed(2)}</div>
+                            <div class="text-[11px] text-gray-300">
+                                Pago: <span class="font-bold text-green-400 val-privado">R$ ${valorPago.toFixed(2)}</span> • Falta: <span class="font-bold text-red-400 val-privado">R$ ${saldoRestante.toFixed(2)}</span>
+                            </div>
+                            <div class="text-xs font-extrabold text-white val-privado">Líquido: R$ ${totalLiquido.toFixed(2)}</div>
                         </div>
                         <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
                             <button onclick="abrirModalNota('${chave.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-brand-gold/15 text-brand-gold border border-brand-gold/40 hover:bg-brand-gold/25 flex items-center gap-1" title="Gerar Nota / Recibo">
                                 <i class="fa-solid fa-file-invoice-dollar"></i> Nota
                             </button>
-                            <button onclick="alternarStatusQuinzena('${chave.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-[10px] font-bold ${ajuste.status === 'Pago' ? 'bg-green-500/20 text-green-400 border border-green-500/40' : 'bg-red-500/20 text-red-400 border border-red-500/40'}">
-                                ${ajuste.status}
+                            <button onclick="abrirModalPagamento('${chave.replace(/'/g, "\\'")}', ${totalLiquido}, ${valorPago})" class="px-2.5 py-1 rounded-xl text-[10px] font-bold ${badgeStyle}" title="Registrar pagamento parcial ou total">
+                                ${statusCalculado}
                             </button>
-                            <button onclick="enviarResumoQuinzenaWhatsApp('${q.periodo.replace(/'/g, "\\'")}', '${q.transportadora.replace(/'/g, "\\'")}', ${q.pacotes}, ${q.valorPacotes}, ${ajuste.bonus || 0}, ${ajuste.desconto || 0}, ${totalLiquido})" class="p-1.5 text-green-400 hover:bg-green-900 rounded-lg" title="Enviar no WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                            <button onclick="enviarResumoQuinzenaWhatsApp('${q.periodo.replace(/'/g, "\\'")}', '${q.transportadora.replace(/'/g, "\\'")}', ${q.pacotes}, ${q.valorPacotes}, ${ajuste.bonus || 0}, ${ajuste.desconto || 0}, ${totalLiquido}, ${valorPago}, ${saldoRestante})" class="p-1.5 text-green-400 hover:bg-green-900 rounded-lg" title="Enviar no WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></button>
                         </div>
                     </div>`;
             });
         }
+
+        window.abrirModalPagamento = (chave, totalLiquido, valorPagoAtual) => {
+            const partsChave = chave.split('_');
+            const periodo = partsChave[0];
+            const transportadora = partsChave.slice(1).join('_');
+            const saldo = Math.max(0, totalLiquido - valorPagoAtual);
+
+            pagamentoModalCtx = { chave, totalLiquido };
+            document.getElementById('pag-info-titulo').innerText = `${transportadora} • ${periodo}`;
+            document.getElementById('pag-total-liquido').innerText = `R$ ${totalLiquido.toFixed(2)}`;
+            document.getElementById('pag-saldo-restante').innerText = `R$ ${saldo.toFixed(2)}`;
+            document.getElementById('pag-valor-input').value = valorPagoAtual.toFixed(2);
+            document.getElementById('modal-pagamento-quinzena').classList.remove('hidden');
+        };
+
+        window.fecharModalPagamento = () => {
+            document.getElementById('modal-pagamento-quinzena').classList.add('hidden');
+            pagamentoModalCtx = null;
+        };
+
+        window.preencherMetadePagamento = () => {
+            if (!pagamentoModalCtx) return;
+            document.getElementById('pag-valor-input').value = (pagamentoModalCtx.totalLiquido / 2).toFixed(2);
+        };
+
+        window.preencherTotalPagamento = () => {
+            if (!pagamentoModalCtx) return;
+            document.getElementById('pag-valor-input').value = pagamentoModalCtx.totalLiquido.toFixed(2);
+        };
+
+        window.confirmarPagamentoQuinzena = async () => {
+            if (!pagamentoModalCtx) return;
+            const { chave, totalLiquido } = pagamentoModalCtx;
+            const novoValorPago = Math.max(0, parseFloat(document.getElementById('pag-valor-input').value) || 0);
+            const novoStatus = calcularStatusPagamento(novoValorPago, totalLiquido);
+
+            if (!appData.ajustesQuinzena[chave]) {
+                appData.ajustesQuinzena[chave] = { bonus: 0, desconto: 0, valorPago: 0, status: 'Pendente' };
+            }
+            appData.ajustesQuinzena[chave].valorPago = novoValorPago;
+            appData.ajustesQuinzena[chave].status = novoStatus;
+
+            appData.diarias.forEach(item => {
+                if (getQuinzenaChave(item.data, item.transportadora) === chave) {
+                    item.status = novoStatus;
+                }
+            });
+
+            await salvarDadosNuvem();
+            fecharModalPagamento();
+            aplicarFiltrosGlobais();
+            mostrarToast("Salvo ✔️");
+        };
 
         window.abrirModalNota = (chave) => {
             const partsChave = chave.split('_');
@@ -1679,8 +1834,8 @@
             const itensQuinzena = appData.diarias.filter(item => getQuinzenaChave(item.data, item.transportadora) === chave);
             const pacotes = itensQuinzena.reduce((acc, c) => acc + c.qtd, 0);
             const valorPacotes = itensQuinzena.reduce((acc, c) => acc + c.total, 0);
-            const ajuste = appData.ajustesQuinzena[chave] || { bonus: 0, desconto: 0, status: 'Pendente' };
-            const totalLiquido = valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0);
+            const ajuste = appData.ajustesQuinzena[chave] || { bonus: 0, desconto: 0, valorPago: 0, status: 'Pendente' };
+            const totalLiquido = Math.max(0, valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0));
             const cnpjTomador = appData.cnpjsTransportadoras[transportadora] || '';
 
             notaAtualDados = {
@@ -1836,10 +1991,10 @@
             janela.document.close();
         };
 
-        window.enviarResumoQuinzenaWhatsApp = (periodo, transportadora, pacotes, valPacotes, bonus, desconto, totalLiquido) => {
+        window.enviarResumoQuinzenaWhatsApp = (periodo, transportadora, pacotes, valPacotes, bonus, desconto, totalLiquido, valorPago = 0, saldoRestante = 0) => {
             const p = appData.privacidade;
             const cnpj = appData.cnpjsTransportadoras[transportadora];
-            const texto = `📦 *FECHAMENTO QUINZENAL*\n\n*Empresa:* ${transportadora}${cnpj ? `\n*CNPJ:* ${cnpj}` : ''}\n*Período:* ${periodo}\n*Pacotes:* ${pacotes}\n*Valor Pacotes:* ${p ? 'R$ ••••' : 'R$ '+valPacotes.toFixed(2)}\n*Bônus:* ${p ? '+R$ ••••' : '+R$ '+bonus.toFixed(2)}\n*PNR/Descontos:* ${p ? '-R$ ••••' : '-R$ '+desconto.toFixed(2)}\n\n💵 *TOTAL LÍQUIDO:* ${p ? '*R$ ••••*' : '*R$ '+totalLiquido.toFixed(2)}*`;
+            const texto = `📦 *FECHAMENTO QUINZENAL*\n\n*Empresa:* ${transportadora}${cnpj ? `\n*CNPJ:* ${cnpj}` : ''}\n*Período:* ${periodo}\n*Pacotes:* ${pacotes}\n*Valor Pacotes:* ${p ? 'R$ ••••' : 'R$ '+valPacotes.toFixed(2)}\n*Bônus:* ${p ? '+R$ ••••' : '+R$ '+bonus.toFixed(2)}\n*PNR/Descontos:* ${p ? '-R$ ••••' : '-R$ '+desconto.toFixed(2)}\n*Já Pago:* ${p ? 'R$ ••••' : 'R$ '+valorPago.toFixed(2)}\n*Saldo Restante:* ${p ? 'R$ ••••' : 'R$ '+saldoRestante.toFixed(2)}\n\n💵 *TOTAL LÍQUIDO:* ${p ? '*R$ ••••*' : '*R$ '+totalLiquido.toFixed(2)}*'`;
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
         };
 
@@ -1849,31 +2004,37 @@
             if(!periodo || !transportadora) return alert('Selecione o período e transportadora.');
 
             const chave = `${periodo}_${transportadora}`;
-            if(!appData.ajustesQuinzena[chave]) appData.ajustesQuinzena[chave] = { bonus: 0, desconto: 0, status: 'Pendente' };
-            
-            appData.ajustesQuinzena[chave].bonus = parseFloat(document.getElementById('ajuste-bonus').value) || 0;
-            appData.ajustesQuinzena[chave].desconto = parseFloat(document.getElementById('ajuste-desconto').value) || 0;
+            const bonus = parseFloat(document.getElementById('ajuste-bonus').value) || 0;
+            const desconto = parseFloat(document.getElementById('ajuste-desconto').value) || 0;
+            const valorPago = Math.max(0, parseFloat(document.getElementById('ajuste-valor-pago').value) || 0);
+
+            const valorPacotesQ = appData.diarias
+                .filter(d => getQuinzenaChave(d.data, d.transportadora) === chave)
+                .reduce((acc, c) => acc + c.total, 0);
+            const totalLiquidoQ = Math.max(0, valorPacotesQ + bonus - desconto);
+            const statusCalculado = calcularStatusPagamento(valorPago, totalLiquidoQ);
+
+            appData.ajustesQuinzena[chave] = {
+                bonus,
+                desconto,
+                valorPago,
+                status: statusCalculado
+            };
+
+            appData.diarias.forEach(item => {
+                if (getQuinzenaChave(item.data, item.transportadora) === chave) {
+                    item.status = statusCalculado;
+                }
+            });
 
             await salvarDadosNuvem();
             
             document.getElementById('ajuste-bonus').value = "0.00";
             document.getElementById('ajuste-desconto').value = "0.00";
+            document.getElementById('ajuste-valor-pago').value = "0.00";
             
             aplicarFiltrosGlobais();
             mostrarToast("Salvo ✔️");
-        };
-
-        window.alternarStatusQuinzena = async (chave) => {
-            if(!appData.ajustesQuinzena[chave]) appData.ajustesQuinzena[chave] = { bonus: 0, desconto: 0, status: 'Pendente' };
-            const novoStatus = appData.ajustesQuinzena[chave].status === 'Pago' ? 'Pendente' : 'Pago';
-            appData.ajustesQuinzena[chave].status = novoStatus;
-
-            appData.diarias.forEach(item => {
-                if(getQuinzenaChave(item.data, item.transportadora) === chave) item.status = novoStatus;
-            });
-
-            await salvarDadosNuvem();
-            aplicarFiltrosGlobais();
         };
 
         function atualizarSelectsTransportadoras() {
@@ -1933,22 +2094,18 @@
                     return alert('Já existe uma transportadora com esse nome.');
                 }
 
-                // Atualiza lista de transportadoras
                 appData.transportadoras = appData.transportadoras.map(t => t === nomeAntigo ? novoNome : t);
 
-                // Migra o CNPJ para o novo nome
                 if (appData.cnpjsTransportadoras[nomeAntigo] !== undefined) {
                     delete appData.cnpjsTransportadoras[nomeAntigo];
                 }
 
-                // Atualiza todas as diárias lançadas com o nome antigo
                 appData.diarias.forEach(d => {
                     if (d.transportadora === nomeAntigo) {
                         d.transportadora = novoNome;
                     }
                 });
 
-                // Migra ajustes de quinzena vinculados ao nome antigo
                 const novosAjustes = {};
                 Object.keys(appData.ajustesQuinzena).forEach(chave => {
                     const partes = chave.split('_');
@@ -1962,7 +2119,6 @@
                 });
                 appData.ajustesQuinzena = novosAjustes;
 
-                // Se o filtro superior estava na transportadora antiga, atualiza para o novo nome
                 const filtroSelect = document.getElementById('filtro-transportadora');
                 if (filtroSelect.value === nomeAntigo) {
                     atualizarSelectsTransportadoras();
