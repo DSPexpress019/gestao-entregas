@@ -176,7 +176,7 @@
                     <i class="fa-solid fa-sack-dollar text-brand-gold w-4 text-xs"></i> Controlo Financeiro
                 </button>
                 <button onclick="toggleSidebar(); switchTab('quinzena')" class="w-full text-left p-2.5 rounded-xl text-xs hover:bg-gray-800/80 text-gray-300 flex items-center gap-2.5 transition">
-                    <i class="fa-solid fa-calendar-days text-brand-gold w-4 text-xs"></i> Fechamento Quinzenal
+                    <i class="fa-solid fa-calendar-days text-brand-gold w-4 text-xs"></i> Fechamentos (Quinzena / Mês)
                 </button>
                 <button onclick="toggleSidebar(); switchTab('gastos')" class="w-full text-left p-2.5 rounded-xl text-xs hover:bg-gray-800/80 text-gray-300 flex items-center gap-2.5 transition">
                     <i class="fa-solid fa-wallet text-brand-gold w-4 text-xs"></i> Registar Gastos
@@ -225,7 +225,7 @@
                 <button onclick="exportarExcelWhatsApp()" class="p-2 text-green-400 bg-green-500/10 rounded-xl hover:bg-green-500/20 transition text-xs flex items-center gap-1 font-semibold border border-green-500/20" title="Exportar XLSX">
                     <i class="fa-solid fa-file-excel"></i>
                 </button>
-                <button onclick="abrirModalTransportadoras()" class="p-2 text-brand-gold bg-brand-gold/10 rounded-xl hover:bg-brand-gold/20 transition text-xs flex items-center gap-1 font-semibold border border-brand-gold/20" title="Gerir Transportadoras e CNPJ">
+                <button onclick="abrirModalTransportadoras()" class="p-2 text-brand-gold bg-brand-gold/10 rounded-xl hover:bg-brand-gold/20 transition text-xs flex items-center gap-1 font-semibold border border-brand-gold/20" title="Gerir Transportadoras, Ciclo e CNPJ">
                     <i class="fa-solid fa-building"></i>
                 </button>
             </div>
@@ -304,7 +304,7 @@
                 </div>
             </section>
 
-            <!-- ABA 2: REGISTO DE PACOTES (COM EDIÇÃO) -->
+            <!-- ABA 2: REGISTO DE PACOTES -->
             <section id="tab-pacotes" class="tab-content space-y-3.5 hidden">
                 <div class="glass-card p-3.5 rounded-2xl border border-gray-800 shadow-sm space-y-2.5">
                     <div class="flex justify-between items-center">
@@ -520,12 +520,12 @@
                 </div>
             </section>
 
-            <!-- ABA 6: QUINZENAS (COM PAGAMENTO PARCIAL) -->
+            <!-- ABA 6: FECHAMENTOS (QUINZENAL / MENSAL + PAGAMENTO PARCIAL) -->
             <section id="tab-quinzena" class="tab-content space-y-3.5 hidden">
                 <div class="glass-card p-3.5 rounded-2xl border border-gray-800 shadow-sm space-y-2.5">
                     <div class="flex justify-between items-center">
                         <h3 class="font-bold text-brand-gold flex items-center gap-1 text-xs">
-                            <i class="fa-solid fa-calendar-days mr-1"></i> Fechamento Quinzenal
+                            <i class="fa-solid fa-calendar-days mr-1"></i> Fechamentos (Quinzena / Mês)
                         </h3>
                         <button onclick="alternarFiltroPendentes()" id="btn-filtro-pendente" class="text-[10px] bg-red-500/20 text-red-400 border border-red-500/40 px-2.5 py-1 rounded-xl font-bold">
                             Ver Em Aberto
@@ -536,7 +536,7 @@
                         <h4 class="font-bold text-white text-[11px]">Lançar / Atualizar Ajuste & Valor Pago</h4>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="text-[9px] text-gray-400">Período / Quinzena</label>
+                                <label class="text-[9px] text-gray-400">Período (Quinzena ou Mês)</label>
                                 <select id="ajuste-periodo" onchange="carregarValoresAjusteNoForm()" class="w-full bg-gray-800 border border-gray-700/80 rounded-lg p-1.5 text-white text-[11px]"></select>
                             </div>
                             <div>
@@ -629,7 +629,7 @@
             </section>
         </main>
 
-        <!-- MODAL PAGAMENTO PARCIAL / QUITAÇÃO DA QUINZENA -->
+        <!-- MODAL PAGAMENTO PARCIAL / QUITAÇÃO -->
         <div id="modal-pagamento-quinzena" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-3 backdrop-blur-sm">
             <div class="glass-card border border-brand-gold/40 rounded-3xl max-w-sm w-full p-4 space-y-3 shadow-2xl text-xs">
                 <div class="flex justify-between items-center border-b border-gray-800 pb-2">
@@ -642,7 +642,7 @@
                 <div class="bg-gray-900/80 p-2.5 rounded-xl border border-gray-800 space-y-1">
                     <div id="pag-info-titulo" class="font-bold text-white text-xs"></div>
                     <div class="flex justify-between text-[11px] text-gray-400">
-                        <span>Total Líquido da Quinzena:</span>
+                        <span>Total Líquido do Fechamento:</span>
                         <span id="pag-total-liquido" class="font-extrabold text-white">R$ 0,00</span>
                     </div>
                     <div class="flex justify-between text-[11px] text-gray-400">
@@ -671,15 +671,21 @@
             </div>
         </div>
 
-        <!-- MODAL TRANSPORTADORAS (COM EDIÇÃO DE NOME E CNPJ) -->
+        <!-- MODAL TRANSPORTADORAS (COM EDIÇÃO DE NOME, CICLO E CNPJ) -->
         <div id="modal-transportadoras" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-3 backdrop-blur-sm">
             <div class="glass-card border border-gray-800 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs">
                 <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-brand-gold text-sm"><i class="fa-solid fa-building mr-1"></i> Transportadoras & CNPJ</h3>
+                    <h3 class="font-bold text-brand-gold text-sm"><i class="fa-solid fa-building mr-1"></i> Transportadoras, Ciclo & CNPJ</h3>
                     <button onclick="fecharModalTransportadoras()" class="text-gray-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
                 </div>
                 <div class="space-y-2 bg-gray-900/70 p-2.5 rounded-2xl border border-gray-800">
-                    <input type="text" id="nova-transportadora-nome" placeholder="Nome da Transportadora (Ex: JagVex)" class="w-full bg-gray-900 border border-gray-700/80 rounded-xl p-2 text-white text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="nova-transportadora-nome" placeholder="Nome (Ex: JagVex)" class="w-full bg-gray-900 border border-gray-700/80 rounded-xl p-2 text-white text-xs">
+                        <select id="nova-transportadora-ciclo" class="w-full bg-gray-900 border border-gray-700/80 rounded-xl p-2 text-white text-xs">
+                            <option value="quinzenal">Fechamento Quinzenal</option>
+                            <option value="mensal">Fechamento Mensal (50% dia 7 / 50% dia 17)</option>
+                        </select>
+                    </div>
                     <div class="flex gap-2">
                         <input type="text" id="nova-transportadora-cnpj" placeholder="CNPJ (opcional: 00.000.000/0001-00)" oninput="mascaraCNPJ(this)" maxlength="18" class="flex-1 bg-gray-900 border border-gray-700/80 rounded-xl p-2 text-white text-xs">
                         <button onclick="adicionarTransportadora()" class="btn-gradient font-extrabold px-3.5 rounded-xl text-xs shrink-0">Adicionar</button>
@@ -689,7 +695,7 @@
             </div>
         </div>
 
-        <!-- MODAL GERAR NOTA / ESPELHO DE NF-e DA QUINZENA -->
+        <!-- MODAL GERAR NOTA / ESPELHO DE NF-e -->
         <div id="modal-nota-quinzena" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-3 backdrop-blur-sm overflow-y-auto">
             <div class="glass-card border border-brand-gold/40 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl text-xs my-auto">
                 <div class="flex justify-between items-center border-b border-gray-800 pb-2.5">
@@ -760,7 +766,7 @@
                     <i class="fa-solid fa-wallet text-sm"></i><span class="text-[8px] font-semibold">Gastos</span>
                 </button>
                 <button onclick="switchTab('quinzena')" id="nav-quinzena" class="flex flex-col items-center gap-0.5 text-gray-400 p-1.5 rounded-xl">
-                    <i class="fa-solid fa-calendar-days text-sm"></i><span class="text-[8px] font-semibold">Quinzenas</span>
+                    <i class="fa-solid fa-calendar-days text-sm"></i><span class="text-[8px] font-semibold">Fechamentos</span>
                 </button>
                 <button onclick="switchTab('perfil')" id="nav-perfil" class="flex flex-col items-center gap-0.5 text-gray-400 p-1.5 rounded-xl">
                     <i class="fa-solid fa-id-card text-sm"></i><span class="text-[8px] font-semibold">Perfil</span>
@@ -804,6 +810,7 @@
         let appData = {
             transportadoras: ['Shopee Xpress', 'iFood Express', 'Mercado Livre'],
             cnpjsTransportadoras: {},
+            cicloTransportadoras: {}, // 'quinzenal' | 'mensal'
             diarias: [],
             gastos: [],
             ajustesQuinzena: {},
@@ -840,6 +847,26 @@
             if (total > 0 && pago >= total - 0.005) return 'Pago';
             if (pago > 0) return 'Parcial';
             return 'Pendente';
+        }
+
+        function getCicloTransportadora(transportadora) {
+            return appData.cicloTransportadoras?.[transportadora] === 'mensal' ? 'mensal' : 'quinzenal';
+        }
+
+        function getPeriodoLabel(dataStr, transportadora) {
+            const parts = dataStr.split('-');
+            const ano = parts[0];
+            const mes = parts[1];
+            const dia = parseInt(parts[2], 10);
+            if (getCicloTransportadora(transportadora) === 'mensal') {
+                return `Mês (${mes}/${ano})`;
+            }
+            return dia <= 15 ? `1ª Q (${mes}/${ano})` : `2ª Q (${mes}/${ano})`;
+        }
+
+        function getQuinzenaChave(dataStr, transportadora) {
+            const periodo = getPeriodoLabel(dataStr, transportadora);
+            return `${periodo}_${transportadora || 'Geral'}`;
         }
 
         onAuthStateChanged(auth, async (user) => {
@@ -976,6 +1003,7 @@
                     const dadosNuvem = docSnap.data();
                     appData.transportadoras = dadosNuvem.transportadoras || ['Shopee Xpress', 'iFood Express'];
                     appData.cnpjsTransportadoras = dadosNuvem.cnpjsTransportadoras || {};
+                    appData.cicloTransportadoras = dadosNuvem.cicloTransportadoras || {};
                     appData.diarias = dadosNuvem.diarias || [];
                     appData.gastos = dadosNuvem.gastos || [];
                     appData.ajustesQuinzena = dadosNuvem.ajustesQuinzena || {};
@@ -1003,6 +1031,7 @@
                 await setDoc(doc(db, "usuarios", uid), {
                     transportadoras: appData.transportadoras,
                     cnpjsTransportadoras: appData.cnpjsTransportadoras,
+                    cicloTransportadoras: appData.cicloTransportadoras,
                     diarias: appData.diarias,
                     gastos: appData.gastos,
                     ajustesQuinzena: appData.ajustesQuinzena,
@@ -1165,12 +1194,6 @@
             await salvarDadosNuvem();
             mostrarToast("Salvo ✔️");
         };
-
-        function getQuinzenaChave(dataStr, transportadora) {
-            const parts = dataStr.split('-');
-            const Q = parseInt(parts[2]) <= 15 ? `1ª Q (${parts[1]}/${parts[0]})` : `2ª Q (${parts[1]}/${parts[0]})`;
-            return `${Q}_${transportadora || 'Geral'}`;
-        }
 
         function getDiariasFiltradas() {
             const dataInicio = document.getElementById('filtro-data-inicio').value;
@@ -1431,8 +1454,7 @@
             const porTransportadora = {};
             let totalPago = 0, totalPendente = 0;
 
-            // Agrupa totais por transportadora e quinzena
-            const totaisQuinzena = {};
+            const totaisPeriodo = {};
             diariasFiltradas.forEach(item => {
                 const trans = item.transportadora || 'Geral';
                 const chaveQ = getQuinzenaChave(item.data, trans);
@@ -1441,20 +1463,19 @@
                 porTransportadora[trans].pacotes += item.qtd;
                 porTransportadora[trans].total += item.total;
 
-                if (!totaisQuinzena[chaveQ]) {
-                    totaisQuinzena[chaveQ] = { trans, valorPacotes: 0 };
+                if (!totaisPeriodo[chaveQ]) {
+                    totaisPeriodo[chaveQ] = { trans, valorPacotes: 0 };
                 }
-                totaisQuinzena[chaveQ].valorPacotes += item.total;
+                totaisPeriodo[chaveQ].valorPacotes += item.total;
             });
 
-            Object.keys(totaisQuinzena).forEach(chaveQ => {
-                const info = totaisQuinzena[chaveQ];
+            Object.keys(totaisPeriodo).forEach(chaveQ => {
+                const info = totaisPeriodo[chaveQ];
                 const ajuste = appData.ajustesQuinzena[chaveQ] || { bonus: 0, desconto: 0, valorPago: 0, status: 'Pendente' };
                 const liquidoQ = Math.max(0, info.valorPacotes + (ajuste.bonus || 0) - (ajuste.desconto || 0));
 
                 porTransportadora[info.trans].total += (ajuste.bonus || 0) - (ajuste.desconto || 0);
 
-                // Valor pago registrado na quinzena (ou total líquido se marcado como Pago sem valorPago explícito)
                 let pagoQ = ajuste.valorPago !== undefined ? Number(ajuste.valorPago) || 0 : (ajuste.status === 'Pago' ? liquidoQ : 0);
                 pagoQ = Math.min(Math.max(0, pagoQ), liquidoQ);
                 const pendenteQ = Math.max(0, liquidoQ - pagoQ);
@@ -1471,10 +1492,11 @@
                 empresas.forEach(trans => {
                     const dados = porTransportadora[trans];
                     const saldoEmpresa = Math.max(0, dados.total - dados.pago);
+                    const cicloLabel = getCicloTransportadora(trans) === 'mensal' ? 'Mensal' : 'Quinzenal';
                     container.innerHTML += `
                         <div class="p-3 flex justify-between items-center hover:bg-gray-800/40 gap-2">
                             <div class="overflow-hidden mr-2">
-                                <span class="font-semibold text-white block truncate">${trans}</span>
+                                <span class="font-semibold text-white block truncate">${trans} <span class="text-[9px] text-brand-gold/80 font-normal">(${cicloLabel})</span></span>
                                 <span class="text-[11px] text-gray-400">${dados.pacotes} pacotes • Pago: <strong class="text-green-400 val-privado">R$ ${dados.pago.toFixed(2)}</strong> • Falta: <strong class="text-red-400 val-privado">R$ ${saldoEmpresa.toFixed(2)}</strong></span>
                             </div>
                             <span class="font-extrabold text-brand-gold text-sm val-privado shrink-0">R$ ${dados.total.toFixed(2)}</span>
@@ -1678,11 +1700,17 @@
 
             const quinzenas = {};
             diariasFiltradas.forEach(item => {
-                const chave = getQuinzenaChave(item.data, item.transportadora);
+                const trans = item.transportadora || 'Geral';
+                const chave = getQuinzenaChave(item.data, trans);
                 if (!quinzenas[chave]) {
-                    const parts = item.data.split('-');
-                    const Q = parseInt(parts[2]) <= 15 ? `1ª Q (${parts[1]}/${parts[0]})` : `2ª Q (${parts[1]}/${parts[0]})`;
-                    quinzenas[chave] = { periodo: Q, transportadora: item.transportadora || 'Geral', pacotes: 0, valorPacotes: 0, itens: [] };
+                    quinzenas[chave] = {
+                        periodo: getPeriodoLabel(item.data, trans),
+                        transportadora: trans,
+                        ciclo: getCicloTransportadora(trans),
+                        pacotes: 0,
+                        valorPacotes: 0,
+                        itens: []
+                    };
                 }
                 quinzenas[chave].pacotes += item.qtd;
                 quinzenas[chave].valorPacotes += item.total;
@@ -1701,7 +1729,7 @@
             if(periodosUnicos.length === 0) {
                 const refData = document.getElementById('filtro-data-inicio').value || new Date().toISOString().split('T')[0];
                 const m = refData.split('-');
-                periodosUnicos.push(`1ª Q (${m[1]}/${m[0]})`, `2ª Q (${m[1]}/${m[0]})`);
+                periodosUnicos.push(`1ª Q (${m[1]}/${m[0]})`, `2ª Q (${m[1]}/${m[0]})`, `Mês (${m[1]}/${m[0]})`);
             }
             periodosUnicos.forEach(p => selectPer.innerHTML += `<option value="${p}">${p}</option>`);
             if (periodoAtualSelecionado && periodosUnicos.includes(periodoAtualSelecionado)) {
@@ -1726,7 +1754,7 @@
             }
 
             if (chaves.length === 0) {
-                container.innerHTML = `<div class="p-4 text-center text-gray-500 text-xs">Nenhum fechamento quinzenal encontrado para o filtro atual.</div>`;
+                container.innerHTML = `<div class="p-4 text-center text-gray-500 text-xs">Nenhum fechamento encontrado para o filtro atual.</div>`;
                 return;
             }
 
@@ -1738,6 +1766,7 @@
                 const saldoRestante = Math.max(0, totalLiquido - valorPago);
                 const statusCalculado = calcularStatusPagamento(valorPago, totalLiquido);
                 const cnpjSalvo = appData.cnpjsTransportadoras[q.transportadora] || '';
+                const cicloTag = q.ciclo === 'mensal' ? 'Mensal (50% dia 7 / 50% dia 17)' : 'Quinzenal';
 
                 const badgeStyle = statusCalculado === 'Pago'
                     ? 'bg-green-500/20 text-green-400 border border-green-500/40'
@@ -1748,7 +1777,7 @@
                 container.innerHTML += `
                     <div class="p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-800/80">
                         <div class="space-y-0.5 overflow-hidden w-full mr-2">
-                            <span class="font-semibold text-white text-xs">${q.periodo}</span>
+                            <span class="font-semibold text-white text-xs">${q.periodo} <span class="text-[9px] text-gray-400 font-normal">• ${cicloTag}</span></span>
                             <span class="text-brand-gold text-[10px] font-bold block truncate">
                                 ${q.transportadora} ${cnpjSalvo ? `• CNPJ: ${cnpjSalvo}` : ''} • ${q.pacotes} pacotes
                             </span>
@@ -1864,7 +1893,7 @@
             const d = notaAtualDados;
 
             let linhas = [
-                `Prestação de serviços de entregas rápidas (transporte de pequenas cargas/encomendas) referente à ${d.periodo} para ${d.transportadora}${cnpjTomador ? ` (CNPJ: ${cnpjTomador})` : ''}.`,
+                `Prestação de serviços de entregas rápidas (transporte de pequenas cargas/encomendas) referente ao ${d.periodo} para ${d.transportadora}${cnpjTomador ? ` (CNPJ: ${cnpjTomador})` : ''}.`,
                 `• Entregas realizadas: ${d.pacotes} pacotes (R$ ${d.valorPacotes.toFixed(2)})`
             ];
             if (d.bonus > 0) linhas.push(`• Bônus / Acréscimos operacionais: +R$ ${d.bonus.toFixed(2)}`);
@@ -1994,7 +2023,7 @@
         window.enviarResumoQuinzenaWhatsApp = (periodo, transportadora, pacotes, valPacotes, bonus, desconto, totalLiquido, valorPago = 0, saldoRestante = 0) => {
             const p = appData.privacidade;
             const cnpj = appData.cnpjsTransportadoras[transportadora];
-            const texto = `📦 *FECHAMENTO QUINZENAL*\n\n*Empresa:* ${transportadora}${cnpj ? `\n*CNPJ:* ${cnpj}` : ''}\n*Período:* ${periodo}\n*Pacotes:* ${pacotes}\n*Valor Pacotes:* ${p ? 'R$ ••••' : 'R$ '+valPacotes.toFixed(2)}\n*Bônus:* ${p ? '+R$ ••••' : '+R$ '+bonus.toFixed(2)}\n*PNR/Descontos:* ${p ? '-R$ ••••' : '-R$ '+desconto.toFixed(2)}\n*Já Pago:* ${p ? 'R$ ••••' : 'R$ '+valorPago.toFixed(2)}\n*Saldo Restante:* ${p ? 'R$ ••••' : 'R$ '+saldoRestante.toFixed(2)}\n\n💵 *TOTAL LÍQUIDO:* ${p ? '*R$ ••••*' : '*R$ '+totalLiquido.toFixed(2)}*'`;
+            const texto = `📦 *FECHAMENTO*\n\n*Empresa:* ${transportadora}${cnpj ? `\n*CNPJ:* ${cnpj}` : ''}\n*Período:* ${periodo}\n*Pacotes:* ${pacotes}\n*Valor Pacotes:* ${p ? 'R$ ••••' : 'R$ '+valPacotes.toFixed(2)}\n*Bônus:* ${p ? '+R$ ••••' : '+R$ '+bonus.toFixed(2)}\n*PNR/Descontos:* ${p ? '-R$ ••••' : '-R$ '+desconto.toFixed(2)}\n*Já Pago:* ${p ? 'R$ ••••' : 'R$ '+valorPago.toFixed(2)}\n*Saldo Restante:* ${p ? 'R$ ••••' : 'R$ '+saldoRestante.toFixed(2)}\n\n💵 *TOTAL LÍQUIDO:* ${p ? '*R$ ••••*' : '*R$ '+totalLiquido.toFixed(2)}*'`;
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
         };
 
@@ -2065,27 +2094,35 @@
             container.innerHTML = '';
             [...appData.transportadoras].sort().forEach((t, idx) => {
                 const cnpjAtual = appData.cnpjsTransportadoras[t] || '';
+                const cicloAtual = getCicloTransportadora(t);
                 const safeId = `trans_${idx}`;
                 container.innerHTML += `
                     <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800 text-xs space-y-2">
                         <div class="flex gap-1.5 items-center">
                             <input type="text" id="nome-input-${safeId}" value="${t.replace(/"/g, '&quot;')}" placeholder="Nome da transportadora" class="flex-1 bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white font-semibold text-xs">
-                            <button onclick="salvarTransportadoraEditada('${t.replace(/'/g, "\\'")}', 'nome-input-${safeId}', 'cnpj-input-${safeId}')" class="bg-brand-gold/20 text-brand-gold border border-brand-gold/30 px-2.5 py-1 rounded-lg text-[10px] font-bold hover:bg-brand-gold/30 shrink-0">Salvar</button>
+                            <button onclick="salvarTransportadoraEditada('${t.replace(/'/g, "\\'")}', 'nome-input-${safeId}', 'cnpj-input-${safeId}', 'ciclo-input-${safeId}')" class="bg-brand-gold/20 text-brand-gold border border-brand-gold/30 px-2.5 py-1 rounded-lg text-[10px] font-bold hover:bg-brand-gold/30 shrink-0">Salvar</button>
                             <button onclick="removerTransportadora('${t.replace(/'/g, "\\'")}')" class="text-red-400 font-bold px-2 py-1 bg-red-500/10 rounded-lg hover:bg-red-500/20 shrink-0 text-[10px]" title="Excluir">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] text-gray-400 shrink-0">CNPJ:</span>
-                            <input type="text" id="cnpj-input-${safeId}" value="${cnpjAtual.replace(/"/g, '&quot;')}" placeholder="00.000.000/0001-00" oninput="mascaraCNPJ(this)" maxlength="18" class="flex-1 bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white text-[11px]">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] text-gray-400 shrink-0">CNPJ:</span>
+                                <input type="text" id="cnpj-input-${safeId}" value="${cnpjAtual.replace(/"/g, '&quot;')}" placeholder="00.000.000/0001-00" oninput="mascaraCNPJ(this)" maxlength="18" class="flex-1 bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white text-[11px]">
+                            </div>
+                            <select id="ciclo-input-${safeId}" class="bg-gray-800 border border-gray-700/80 rounded-lg px-2 py-1 text-white text-[11px]">
+                                <option value="quinzenal" ${cicloAtual === 'quinzenal' ? 'selected' : ''}>Ciclo: Quinzenal</option>
+                                <option value="mensal" ${cicloAtual === 'mensal' ? 'selected' : ''}>Ciclo: Mensal (50% dia 7 / 50% dia 17)</option>
+                            </select>
                         </div>
                     </div>`;
             });
         };
 
-        window.salvarTransportadoraEditada = async (nomeAntigo, nomeInputId, cnpjInputId) => {
+        window.salvarTransportadoraEditada = async (nomeAntigo, nomeInputId, cnpjInputId, cicloInputId) => {
             const novoNome = document.getElementById(nomeInputId).value.trim();
             const novoCnpj = document.getElementById(cnpjInputId).value.trim();
+            const novoCiclo = document.getElementById(cicloInputId).value;
 
             if (!novoNome) return alert('O nome da transportadora não pode ficar vazio.');
 
@@ -2098,6 +2135,9 @@
 
                 if (appData.cnpjsTransportadoras[nomeAntigo] !== undefined) {
                     delete appData.cnpjsTransportadoras[nomeAntigo];
+                }
+                if (appData.cicloTransportadoras[nomeAntigo] !== undefined) {
+                    delete appData.cicloTransportadoras[nomeAntigo];
                 }
 
                 appData.diarias.forEach(d => {
@@ -2127,7 +2167,9 @@
             }
 
             appData.cnpjsTransportadoras[novoNome] = novoCnpj;
+            appData.cicloTransportadoras[novoNome] = novoCiclo;
 
+            // Preserva lançamentos existentes e atualiza apenas cadastro + sincronização na nuvem
             await salvarDadosNuvem();
             atualizarSelectsTransportadoras();
             abrirModalTransportadoras();
@@ -2144,14 +2186,18 @@
         window.adicionarTransportadora = async () => {
             const inputNome = document.getElementById('nova-transportadora-nome');
             const inputCnpj = document.getElementById('nova-transportadora-cnpj');
+            const inputCiclo = document.getElementById('nova-transportadora-ciclo');
             const nome = inputNome.value.trim();
             const cnpj = inputCnpj.value.trim();
+            const ciclo = inputCiclo.value || 'quinzenal';
 
             if(nome && !appData.transportadoras.includes(nome)) {
                 appData.transportadoras.push(nome);
                 if (cnpj) appData.cnpjsTransportadoras[nome] = cnpj;
+                appData.cicloTransportadoras[nome] = ciclo;
                 inputNome.value = '';
                 inputCnpj.value = '';
+                inputCiclo.value = 'quinzenal';
                 await salvarDadosNuvem();
                 atualizarSelectsTransportadoras();
                 abrirModalTransportadoras();
@@ -2166,6 +2212,7 @@
             if(confirm(`Tem certeza que deseja excluir "${nome}"? As entregas vinculadas a ela não serão apagadas.`)) {
                 appData.transportadoras = appData.transportadoras.filter(t => t !== nome);
                 delete appData.cnpjsTransportadoras[nome];
+                delete appData.cicloTransportadoras[nome];
                 await salvarDadosNuvem();
                 atualizarSelectsTransportadoras();
                 abrirModalTransportadoras();
@@ -2179,6 +2226,7 @@
             const dadosExport = diariasFiltradas.map(d => ({
                 Data: d.data.split('-').reverse().join('/'),
                 Transportadora: d.transportadora,
+                Ciclo: getCicloTransportadora(d.transportadora),
                 CNPJ: appData.cnpjsTransportadoras[d.transportadora] || '',
                 Pacotes: d.qtd,
                 'Valor/Pacote': d.val,
